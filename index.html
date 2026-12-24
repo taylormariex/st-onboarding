@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Streaks Together – onboarding prototype</title>
+<style>
+  @font-face { font-family:"Avenir Next"; src:local("AvenirNext-Regular"), local("Avenir Next Regular"), url("fonts/AvenirNext-Regular.otf") format("opentype"); font-weight:400; font-display:swap; }
+  @font-face { font-family:"Avenir Next"; src:local("AvenirNext-Medium"), local("Avenir Next Medium"), url("fonts/AvenirNext-Medium.ttf") format("truetype"); font-weight:500; font-display:swap; }
+  @font-face { font-family:"Avenir Next"; src:local("AvenirNext-DemiBold"), local("Avenir Next Demi Bold"), url("fonts/AvenirNext-Demi.otf") format("opentype"); font-weight:600; font-display:swap; }
+
+  /* All sizes are the Money Manager values on a 393 x 852 frame, expressed in --u (1px at 393 wide). */
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; margin:0; background:#0e1410; }
+  body { display:flex; align-items:center; justify-content:center; font-family:"Avenir Next",-apple-system,"Helvetica Neue",Arial,sans-serif; font-weight:600; color:#fff; }
+  .phone { position:relative; height:min(100vh, 216.8vw); height:min(100dvh, 216.8vw); aspect-ratio:393/852; overflow:hidden; background:#2c8fb0; container-type:inline-size; --u:calc(100cqw / 393); }
+  @media (min-width:600px){ .phone{ height:min(94vh, 900px); border-radius:14.25% / 6.57%; box-shadow:0 30px 80px rgba(0,0,0,.5);} }
+
+  .stage { position:absolute; inset:0; transition:clip-path .9s cubic-bezier(.7,0,.2,1), transform .9s cubic-bezier(.7,0,.2,1); clip-path:circle(150% at 50% 50%); }
+  .stage.iris { clip-path:circle(calc(20 * var(--u)) at 50% 80%); transform:translate(-39.5%,-68.5%); }
+  video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; pointer-events:none; }
+  video.on { opacity:1; }
+  .scrim { position:absolute; left:0; right:0; top:0; height:37%; background:linear-gradient(#156093e6, #156093a6 50%, #15609300); opacity:0; transition:opacity .5s; pointer-events:none; }
+  .scrim.on { opacity:1; }
+  /* On the oak screens the tree top sits at about 31% of the frame, so the blue must end above it. */
+  .scrim.short { height:28%; }
+
+  .back { position:absolute; left:calc(20 * var(--u)); top:calc(56 * var(--u)); width:calc(40 * var(--u)); height:calc(40 * var(--u)); border-radius:50%; border:0; background:#00000033; box-shadow:0 0 0 .5px #e8e8e8aa; color:#fff; font-size:calc(18 * var(--u)); display:grid; place-items:center; cursor:pointer; backdrop-filter:blur(6px); }
+
+  .headline { position:absolute; left:calc(30 * var(--u)); right:calc(41 * var(--u)); top:calc(126 * var(--u)); margin:0; font-weight:600; font-size:calc(32 * var(--u)); line-height:1.3; letter-spacing:-.015em; white-space:pre-wrap; text-wrap:pretty; text-shadow:0 1px 2px #0f4a7455, 0 0 calc(18 * var(--u)) #156093aa; }
+  .headline.small { font-size:calc(26 * var(--u)); line-height:1.25; letter-spacing:-.01em; right:calc(30 * var(--u)); }
+  /* Oak screens: the tree top sits high, so the headline is a size down to stay clear of it. */
+  .headline.tight { font-size:calc(26 * var(--u)); }
+  .headline .sub { display:block; opacity:.45; }
+  .headline .sub { font-size:calc(16 * var(--u)); letter-spacing:0; margin-top:calc(6 * var(--u)); opacity:.7; }
+  .headline.small .sub { font-size:calc(16 * var(--u)); letter-spacing:0; margin-top:calc(6 * var(--u)); }
+  .acorn:focus { outline:none; }
+  .caret { display:inline-block; width:.06em; height:.85em; background:#fff; margin-left:.05em; vertical-align:-.06em; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50%{opacity:0} }
+
+  /* Skip intro: top-right, jumps straight to the handoff. */
+  .skip { position:absolute; right:calc(24 * var(--u)); top:calc(32 * var(--u)); height:calc(32 * var(--u)); padding:0 calc(14 * var(--u)); border:0; border-radius:calc(100 * var(--u)); background:#00000033; color:#fff; font:inherit; font-size:calc(12 * var(--u)); cursor:pointer; z-index:4; backdrop-filter:blur(6px); transition:opacity .3s; }
+  .skip.off { opacity:0; pointer-events:none; }
+  .ui { position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .35s; }
+  .ui.on { opacity:1; pointer-events:auto; }
+
+  .field { position:absolute; left:calc(30 * var(--u)); right:calc(30 * var(--u)); top:calc(284 * var(--u)); height:calc(64 * var(--u)); border-radius:calc(15 * var(--u)); border:0; outline:0; background:#ffffff1a; color:#fff; caret-color:#74c947; font:inherit; font-size:calc(16 * var(--u)); text-align:center; padding:0 calc(20 * var(--u)); }
+  textarea.field { background:#0f4f7a8c; -webkit-backdrop-filter:blur(calc(18 * var(--u))) saturate(1.1); backdrop-filter:blur(calc(18 * var(--u))) saturate(1.1); box-shadow:inset 0 0 0 1px #ffffff26; height:calc(140 * var(--u)); text-align:left; padding:calc(18 * var(--u)) calc(20 * var(--u)); line-height:1.45; resize:none; }
+  .field { -webkit-backdrop-filter:blur(calc(10 * var(--u))); backdrop-filter:blur(calc(10 * var(--u))); }
+  .field::placeholder { color:#ffffffa6; }
+  /* Our own blinking cursor, shown while a field is empty so it is always visible (the native one only shows once focused). */
+  .fcaret { position:absolute; top:calc(304 * var(--u)); left:50%; width:calc(2.4 * var(--u)); height:calc(24 * var(--u)); margin-left:calc(-1.2 * var(--u)); border-radius:calc(2.4 * var(--u)); background:#74c947; pointer-events:none; animation:blink 1.06s steps(1) infinite; }
+  .fcaret.left { left:calc(50 * var(--u)); top:calc(302 * var(--u)); }
+  .fcaret.hide { display:none; }
+  .field.empty { caret-color:transparent; }
+  .count { position:absolute; right:calc(34 * var(--u)); top:calc(432 * var(--u)); font-size:calc(12 * var(--u)); opacity:.9; text-shadow:0 1px 3px #06281fcc; }
+
+  .pill { position:absolute; left:calc(20 * var(--u)); right:calc(20 * var(--u)); bottom:calc(32 * var(--u)); height:calc(52 * var(--u)); border-radius:calc(26 * var(--u)); border:0; background:#fff; color:#191919; font:inherit; font-size:calc(16 * var(--u)); cursor:pointer; transition:color .2s, transform .12s; }
+  .pill:active { transform:scale(.985); }
+  /* Continue sits directly under the field, as on the Money Manager name screen. */
+  .pill.under { bottom:auto; top:calc(364 * var(--u)); left:calc(30 * var(--u)); right:calc(30 * var(--u)); }
+  .pill.under.tall { top:calc(462 * var(--u)); }
+
+  /* Pretend iOS keyboard, built to the dark keyboard in the Money Manager name screen (Figma 2357:17135): 320 tall, 27 top radius, keys #6f6f6f59. */
+  .kb { position:absolute; left:0; right:0; bottom:0; height:calc(320 * var(--u)); border-radius:calc(27 * var(--u)) calc(27 * var(--u)) 0 0; background:#111613; transform:translateY(102%); transition:transform .32s cubic-bezier(.2,.9,.3,1); font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif; font-weight:400; user-select:none; display:flex; flex-direction:column; align-items:center; }
+  .kb.up { transform:none; }
+  .kb .auto { display:flex; align-items:center; width:calc(375 * var(--u)); height:calc(54 * var(--u)); padding:calc(20 * var(--u)) 0 calc(12 * var(--u)); color:#fff; font-size:calc(17 * var(--u)); flex:none; }
+  .kb .auto span { flex:1; text-align:center; }
+  .kb .auto i { width:1px; height:calc(22 * var(--u)); background:#ffffff26; }
+  .kb .row { display:flex; justify-content:space-between; align-items:center; width:calc(359 * var(--u)); height:calc(42 * var(--u)); margin-bottom:calc(10 * var(--u)); flex:none; }
+  .kb .row.r2 { justify-content:center; gap:calc(5.5 * var(--u)); }
+  .kb .row.r4 { gap:calc(6 * var(--u)); }
+  .kb button { flex:none; width:calc(31 * var(--u)); height:calc(42 * var(--u)); border:0; border-radius:calc(8 * var(--u)); background:#6f6f6f59; color:#ffffffe6; font:inherit; font-size:calc(23 * var(--u)); line-height:1; padding:0 0 calc(3 * var(--u)); cursor:pointer; }
+  .kb button:active { background:#9a9a9a80; }
+  .kb button.fn { width:calc(45 * var(--u)); font-size:calc(18 * var(--u)); padding:0; }
+  .kb button.wide { width:calc(84.9 * var(--u)); font-size:calc(15 * var(--u)); font-weight:500; letter-spacing:-.02em; padding:0; }
+  .kb button.space { flex:1 1 auto; width:auto; }
+  .kb .lower { display:flex; justify-content:space-between; align-items:center; width:calc(375 * var(--u)); height:calc(67 * var(--u)); padding:calc(10 * var(--u)) calc(30 * var(--u)); color:#fff; flex:none; }
+  .kb .lower svg { width:calc(28 * var(--u)); height:calc(28 * var(--u)); }
+  /* While typing, Money Manager lays a deeper blue wash over the top 556 of the frame so the field and button read clearly (Figma 2357:17125). */
+  .wash { position:absolute; left:0; right:0; top:0; height:65.3%; background:linear-gradient(#0c6286, #268bb1 84%, #2c8fb000 97%); opacity:0; transition:opacity .35s; pointer-events:none; }
+  .wash.on { opacity:0; }   /* wash switched off: it hid the scene. Fields are frosted glass instead. */
+  /* Figma only defines the Active button; until something is typed it stays solid white with a muted label rather than going see-through. */
+  .pill[disabled] { color:#19191959; cursor:default; }
+
+  /* Acorns hanging from the oak */
+  .acorn { position:absolute; width:calc(30 * var(--u)); transform-origin:50% 0; cursor:pointer; background:none; border:0; padding:0; opacity:0; transform:translateY(calc(-14 * var(--u))); transition:opacity .4s, transform .5s cubic-bezier(.2,1.4,.4,1); }
+  .ui.on .acorn { opacity:1; transform:none; }
+  .acorn img { display:block; width:100%; transition:filter .35s; filter:drop-shadow(0 calc(3 * var(--u)) calc(4 * var(--u)) #0b2d4a55); }
+  .acorn.sel { animation:swing 1.1s ease-out; }
+  .acorn.picked img { filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.25) drop-shadow(0 0 calc(10 * var(--u)) #ffd76aee); }
+  @keyframes swing { 0%{rotate:0deg} 20%{rotate:16deg} 45%{rotate:-12deg} 70%{rotate:6deg} 100%{rotate:0deg} }
+  .label { position:absolute; text-align:center; font-size:calc(13 * var(--u)); line-height:1.2; width:calc(100 * var(--u)); cursor:pointer; text-shadow:0 1px 2px #06281f, 0 0 calc(6 * var(--u)) #0b3d2e, 0 0 calc(16 * var(--u)) #0b3d2e, 0 0 calc(26 * var(--u)) #0b3d2ecc; }
+
+  .start { position:absolute; inset:0; z-index:5; background:linear-gradient(#2c8fb0,#8ac7db); }
+  .chat { position:absolute; inset:0; background:#0c2a2e; opacity:0; transition:opacity .5s .45s; pointer-events:none; }
+  .chat.on { opacity:1; pointer-events:auto; }
+  /* The host's avatar lands where the iris closes (centre 41 / 98 on the 393 frame), then replaces the video circle. */
+  .chat .avatar { position:absolute; left:calc(21 * var(--u)); top:calc(78 * var(--u)); width:calc(40 * var(--u)); height:calc(40 * var(--u)); border-radius:50%; object-fit:cover; z-index:6; opacity:0; transition:opacity .35s .8s; }
+  .chat.on .avatar { opacity:1; }
+  .chat p { position:absolute; left:calc(30 * var(--u)); right:calc(30 * var(--u)); top:calc(150 * var(--u)); margin:0; font-size:calc(20 * var(--u)); line-height:1.3; }
+  .chat small { position:absolute; left:calc(30 * var(--u)); right:calc(30 * var(--u)); bottom:calc(100 * var(--u)); font-size:calc(12 * var(--u)); font-weight:400; opacity:.6; line-height:1.4; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="chat" id="chat"><img class="avatar" src="avatar.png" alt=""><p id="chatLine"></p><small>Handoff point. The suitability questions continue here as the conversational flow, with the host in the corner.</small>
+    <button class="pill" id="restart">Replay</button></div>
+  <div class="stage" id="stage"><div class="scrim" id="scrim"></div><div class="wash" id="wash"></div></div>
+  <h1 class="headline" id="headline" aria-live="polite"></h1>
+  <div class="ui" id="ui"></div>
+  <button class="skip" id="skip">Skip intro</button>
+  <div class="start" id="start"><h1 class="headline">Streaks
+Together</h1><button class="pill" id="go">Get started</button></div>
+</div>
+
+<script>
+/* One entry per step: the clip that plays, the headline typed over it, and the question shown on its last frame. */
+/* Line times are fractions of the clip (0 = start, 1 = end), so they hold if a clip is re-cut or re-timed. */
+const STEPS = [
+  /* Planting spot: he hauls the sack in, tumbles, pulls out the golden acorn. */
+  { src:'step-1.mp4', lines:[[0.01,'Welcome to\nStreaks'],[0.45,'Your friend asked\nif I could help\nget you set up']],
+    ask:{ type:'name', title:'What should\nI call you?' } },
+  /* He plants it next to hers, waters it, waves goodbye. The phone frame is narrower than the 9:16 clip, so this step is anchored right to keep him in frame. */
+  { src:'step-2.mp4', pos:'100% 50%', lines:[[0.03, n=>`Nice to meet\nyou, ${n}!`],[0.3,'Let\u2019s plant\nyour acorn']], ask:null },
+  /* The big oak: he walks over and gets comfy against the trunk. */
+  { src:'step-3.mp4', lines:[[0.05,'Good things grow\nbetter together']],
+    ask:{ type:'acorns', key:'help', title:'What would a friend help with most?', sub:'Pick as many as you like',
+          options:['Accountability','Motivation','Consistency','Confidence','Learning','Encouragement','Connection','Celebration','Commitment','Growth'] } },
+  /* A leaf drifts into his lap: that is the note. */
+  { src:'step-4.mp4', lines:[[0.03, n=>`Love that, ${n}`],[0.6,'Let\u2019s use this\nto send your\nfriend a note']],
+    ask:{ type:'letter', title:'What should it say?', sub:'A thank you, a cheer, anything' } },
+  /* He folds it into a plane and throws it; cut to the cottage, where it lands and is read. */
+  { src:'step-5.mp4', lines:[[0.82,'That\u2019s how it starts','One small thing, together']],
+    ask:{ type:'continue', cta:'Continue' } },
+];
+/* Where the four acorns hang in the oak's canopy, as x / y of the acorn in px on the 393 x 852 frame. */
+/* Six acorns scattered through the canopy rather than on a grid. */
+const HANG = [[112,316],[236,308],[50,372],[176,362],[300,378],[104,432],[232,424],[316,446],[56,492],[286,504]];
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), ui = $('ui'), headline = $('headline'), scrim = $('scrim');
+const answers = { name:'friend' };
+let i = -1, typer = null, tight = false;
+
+const vids = STEPS.map(s => { const v = document.createElement('video');
+  v.src = s.src; if(s.pos) v.style.objectPosition = s.pos; v.muted = true; v.playsInline = true; v.preload = 'auto'; stage.insertBefore(v, scrim); return v; });
+
+function type(text, small, sub){
+  clearInterval(typer); headline.className = 'headline' + (small ? ' small' : tight ? ' tight' : ''); headline.textContent = '';
+  if(!text) return;
+  let n = 0; const caret = document.createElement('span'); caret.className = 'caret';
+  typer = setInterval(() => {
+    n++; headline.textContent = text.slice(0,n);
+    if(n >= text.length){ clearInterval(typer);
+      if(sub){ const s = document.createElement('span'); s.className = 'sub'; s.textContent = sub; headline.appendChild(s); } }
+    else headline.appendChild(caret);
+  }, 38);
+}
+
+function play(n){
+  i = n; const s = STEPS[n], v = vids[n];
+  ui.classList.remove('on'); scrim.classList.add('on'); tight = s.src === 'step-3.mp4' || s.src === 'step-4.mp4'; scrim.classList.toggle('short', tight); type('');
+  vids.forEach(x => x.classList.toggle('on', x === v));
+  v.currentTime = 0; const pending = s.lines.slice();
+  /* Check the clock every frame (timeupdate alone fires too rarely and can miss the opening line). */
+  const tick = () => { if(i !== n) return;
+    while(pending.length && v.duration && v.currentTime >= pending[0][0] * v.duration){
+      const [, t, sub] = pending.shift(); type(typeof t === 'function' ? t(answers.name) : t, false, sub); }
+    if(pending.length) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  v.onended = () => s.ask ? ask(s.ask) : next();
+  v.play();
+}
+function next(){ const from = i; ui.classList.remove('on'); $('wash').classList.remove('on'); setTimeout(() => { if(i !== from) return; i + 1 < STEPS.length ? play(i + 1) : handoff(); }, 300); }
+
+/* Builds the pretend iOS keyboard for one field. onReturn: what the return key does (null = new line). */
+function keyboard(f, onReturn){
+  /* On a real phone the system keyboard appears, so the pretend one is skipped there. */
+  if(matchMedia('(pointer:coarse)').matches){ f.addEventListener('focus', () => $('wash').classList.add('on')); return document.createDocumentFragment(); }
+  const kb = document.createElement('div'); kb.className = 'kb'; let shift = true;
+  kb.innerHTML = '<div class="auto"><span>\u201CThe\u201D</span><i></i><span>the</span><i></i><span>to</span></div>';
+  const rows = [['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['\u21E7','gap','z','x','c','v','b','n','m','gap','\u232B'], ['123','space','return']];
+  const letters = [];
+  const setShift = on => { shift = on; letters.forEach(b => b.textContent = on ? b.dataset.k.toUpperCase() : b.dataset.k); };
+  const put = ch => { if(f.maxLength > 0 && f.value.length >= f.maxLength) return; f.value += ch; f.dispatchEvent(new Event('input')); };
+  rows.forEach((r, ri) => { const row = document.createElement('div'); row.className = 'row' + (ri === 1 ? ' r2' : ri === 3 ? ' r4' : '');
+    r.forEach(k => {
+      if(k === 'gap') return;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.tabIndex = -1;
+      if(k.length === 1 && /[a-z]/.test(k)){ b.dataset.k = k; letters.push(b); }
+      else if(k === 'space'){ b.className = 'space'; b.textContent = ''; } else if(k === 'return'){ b.className = 'wide'; b.textContent = '\u23CE'; } else if(k === '123') b.className = 'wide'; else b.className = 'fn';
+      b.onmousedown = e => e.preventDefault();   /* keep the caret in the field */
+      b.onclick = () => {
+        if(b.dataset.k){ put(shift ? k.toUpperCase() : k); setShift(false); }
+        else if(k === 'space'){ put(' '); }
+        else if(k === '\u232B'){ f.value = f.value.slice(0, -1); f.dispatchEvent(new Event('input')); if(!f.value) setShift(true); }
+        else if(k === '\u21E7'){ setShift(!shift); }
+        else if(k === 'return'){ if(onReturn) onReturn(); else { put('\n'); setShift(true); } }
+      };
+      row.append(b); });
+    kb.append(row); });
+  const lower = document.createElement('div'); lower.className = 'lower';
+  lower.innerHTML = '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="11"/><path d="M9 16.5c1.2 2 3 3 5 3s3.800-1 5-3"/><circle cx="10" cy="11" r=".8" fill="currentColor"/><circle cx="18" cy="11" r=".8" fill="currentColor"/></svg><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="10.500" y="3" width="7" height="13" rx="3.500"/><path d="M6.500 13.500a7.500 7.500 0 0 0 15 0M14 21v4M10 25h8"/></svg>';
+  kb.append(lower);
+  setShift(true);
+  f.addEventListener('focus', () => { kb.classList.add('up'); $('wash').classList.add('on'); });
+  f.addEventListener('input', () => { if(!f.value) setShift(true); });
+  return kb;
+}
+
+function ask(a){
+  ui.innerHTML = ''; scrim.classList.add('on');
+  const pill = document.createElement('button'); pill.className = 'pill'; pill.textContent = a.cta || 'Continue';
+  if(a.type === 'name'){
+    type(a.title);
+    const f = document.createElement('input'); f.className = 'field'; f.maxLength = 24; f.autocomplete = 'given-name'; f.enterKeyHint = 'done';
+    const fc = document.createElement('div'); fc.className = 'fcaret'; f.classList.add('empty');
+    pill.disabled = true; f.oninput = () => { pill.disabled = !f.value.trim(); fc.classList.toggle('hide', !!f.value); f.classList.toggle('empty', !f.value); };
+    f.onkeydown = e => { if(e.key === 'Enter' && !pill.disabled) pill.click(); };
+    pill.onclick = () => { answers.name = f.value.trim(); next(); };
+    pill.classList.add('under'); ui.append(f, fc, pill, keyboard(f, () => { if(!pill.disabled) pill.click(); }));
+  } else if(a.type === 'letter'){
+    type(a.title, false, a.sub);
+    const f = document.createElement('textarea'); f.className = 'field'; f.maxLength = 200; f.placeholder = 'Dear friend\u2026';
+    const c = document.createElement('div'); c.className = 'count'; c.textContent = '0 / 200';
+    pill.textContent = 'Send'; pill.disabled = true; $('wash').classList.add('on');   /* the letter box sits over the tree, so the blue wash is on from the start */
+    f.oninput = () => { pill.disabled = !f.value.trim(); c.textContent = f.value.length + ' / 200'; };
+    pill.onclick = () => { answers.note = f.value.trim(); next(); };
+    pill.classList.add('under', 'tall'); ui.append(f, c, pill, keyboard(f, null));
+  } else if(a.type === 'acorns'){
+    type(a.title, true, a.sub); pill.textContent = 'Next'; pill.disabled = true;
+    const els = a.options.map((o, k) => {
+      const [x, y] = HANG[k];
+      const b = document.createElement('button'); b.className = 'acorn'; b.setAttribute('aria-label', o);
+      b.style.cssText = `left:calc(${x} * var(--u));top:calc(${y} * var(--u));transition-delay:${k * 60}ms`;
+      b.innerHTML = '<img src="acorn.png" alt="">';
+      const l = document.createElement('div'); l.className = 'label'; l.textContent = o;
+      l.style.cssText = `left:calc(${x + 15 - 50} * var(--u));top:calc(${y + 42} * var(--u))`;
+      /* Multi-select: each tap toggles its acorn gold. */
+      const pick = () => { const on = !b.classList.contains('sel');
+        b.classList.remove('sel'); void b.offsetWidth; b.classList.toggle('sel', on); b.classList.toggle('picked', on);
+        b.setAttribute('aria-pressed', on);
+        answers[a.key] = els.filter(e => e.b.classList.contains('picked')).map(e => e.o);
+        pill.disabled = !answers[a.key].length; };
+      b.onclick = pick; l.onclick = pick; ui.append(b, l); return { b, l, o };
+    });
+    pill.onclick = next; ui.append(pill);
+  } else { pill.onclick = next; ui.append(pill); }
+  requestAnimationFrame(() => ui.classList.add('on'));
+}
+
+function handoff(){
+  i = -1; vids.forEach(v => v.pause()); ui.classList.remove('on'); $('wash').classList.remove('on'); $('skip').classList.add('off');
+  type(''); scrim.classList.remove('on'); stage.classList.add('iris');
+  $('chatLine').textContent = answers.name === 'friend' ? 'A few quick questions and your streak can start' : `${answers.name}, a few quick questions and your streak can start`;
+  $('chat').classList.add('on');
+}
+/* No start screen: the film plays as soon as the page opens (clips are muted, so autoplay is allowed). The button only shows if the browser blocks it. */
+$('go').onclick = () => { $('start').style.display = 'none'; play(0); };
+$('start').style.display = 'none'; play(0);
+vids[0].play().catch(() => { $('start').style.display = ''; });
+$('skip').onclick = handoff;
+$('restart').onclick = () => { $('skip').classList.remove('off'); $('chat').classList.remove('on'); stage.classList.remove('iris'); play(0); };
+</script>
+</body>
+</html>
