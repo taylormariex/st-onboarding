@@ -119,7 +119,7 @@ Together</h1><button class="pill" id="go">Let’s grow</button></div>
 /* Line times are fractions of the clip (0 = start, 1 = end), so they hold if a clip is re-cut or re-timed. */
 const STEPS = [
   /* Planting spot: he hauls the sack in, tumbles, pulls out the golden acorn. */
-  { src:'step-1.mp4', lines:[[0.01,'Welcome to\nStreaks,\ntogether.'],[0.45, () => FRIEND ? `Your friend\n${FRIEND}\nsaved you a spot.\nLet\u2019s get you\nstarted.` : 'Your friend\nsaved you a spot.\nLet\u2019s get you\nstarted.']],
+  { src:'step-1.mp4', lines:[[0.01,'Welcome to\nStreaks,\ntogether.'],[0.45, () => FRIEND ? `Your friend ${FRIEND}\nsaved you a spot.\nLet\u2019s get you\nstarted.` : 'Your friend\nsaved you a spot.\nLet\u2019s get you\nstarted.']],
     ask:{ type:'name', title:'What should\nI call you?' } },
   /* He plants it next to hers, waters it, waves goodbye. The phone frame is narrower than the 9:16 clip, so this step is anchored right to keep him in frame. */
   { src:'step-2.mp4', pos:'100% 50%', lines:[[0.03, n=>`Nice to meet\nyou, ${n}!`],[0.3,'We got your first\nacorn planted.\nNice start!']], ask:null },
