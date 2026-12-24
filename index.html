@@ -141,8 +141,8 @@ const HANG = [[112,316],[236,308],[50,372],[176,362],[300,378],[104,432],[232,42
 const $ = id => document.getElementById(id);
 const stage = $('stage'), ui = $('ui'), headline = $('headline'), scrim = $('scrim');
 const answers = { name:'friend' };
-/* The friend who invited them: add ?friend=Name to the page link to show it in step 1. */
-const FRIEND = (new URLSearchParams(location.search).get('friend') || '').trim().slice(0, 24);
+/* The friend who invited them, shown in step 1. Defaults to Taylor; override with ?friend=Name on the page link. */
+const FRIEND = (new URLSearchParams(location.search).get('friend') || 'Taylor').trim().slice(0, 24);
 let i = -1, typer = null, tight = false;
 
 const vids = STEPS.map(s => { const v = document.createElement('video');
