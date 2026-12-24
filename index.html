@@ -111,7 +111,7 @@
   <div class="ui" id="ui"></div>
   <button class="skip" id="skip">Skip intro</button>
   <div class="start" id="start"><h1 class="headline">Streaks
-Together</h1><button class="pill" id="go">Get started</button></div>
+Together</h1><button class="pill" id="go">Let’s grow</button></div>
 </div>
 
 <script>
@@ -119,17 +119,17 @@ Together</h1><button class="pill" id="go">Get started</button></div>
 /* Line times are fractions of the clip (0 = start, 1 = end), so they hold if a clip is re-cut or re-timed. */
 const STEPS = [
   /* Planting spot: he hauls the sack in, tumbles, pulls out the golden acorn. */
-  { src:'step-1.mp4', lines:[[0.01,'Welcome to\nStreaks'],[0.45,'Your friend asked\nif I could help\nget you set up']],
+  { src:'step-1.mp4', lines:[[0.01,'Welcome to\nStreaks Together'],[0.45,'Your friend\nthought of you.\nLet\u2019s get you\nstarted.']],
     ask:{ type:'name', title:'What should\nI call you?' } },
   /* He plants it next to hers, waters it, waves goodbye. The phone frame is narrower than the 9:16 clip, so this step is anchored right to keep him in frame. */
   { src:'step-2.mp4', pos:'100% 50%', lines:[[0.03, n=>`Nice to meet\nyou, ${n}!`],[0.3,'Your first acorn\nis in the ground.\nNice start!']], ask:null },
   /* The big oak: he walks over and gets comfy against the trunk. */
   { src:'step-3.mp4', lines:[[0.05,'The best things grow\nwith a little help']],
-    ask:{ type:'acorns', key:'help', title:'What would a friend help with most?', sub:'Pick as many as you like',
+    ask:{ type:'acorns', key:'help', title:'What would you want a friend to help you with?', sub:'Pick as many acorns as you like',
           options:['Accountability','Motivation','Consistency','Confidence','Learning','Encouragement','Connection','Celebration','Commitment','Growth'] } },
   /* A leaf drifts into his lap: that is the note. */
-  { src:'step-4.mp4', lines:[[0.03, n=>`Love that, ${n}`],[0.6,'Let\u2019s use this\nto send your\nfriend a note']],
-    ask:{ type:'letter', title:'What should it say?', sub:'A thank you, a cheer, anything' } },
+  { src:'step-4.mp4', lines:[[0.03, n=>`Great picks, ${n}`],[0.6,'Now let\u2019s send\nyour friend\na little note']],
+    ask:{ type:'letter', title:'What should it say?', sub:'A thank you, a cheer, whatever feels right' } },
   /* He folds it into a plane and throws it; cut to the cottage, where it lands and is read. */
   { src:'step-5.mp4', shift:[10.0,'100% 50%'], lines:[[0.7,'I think your friend\nis going to love that'],[0.86,'Always remember:\nsmall things together\nmake big things happen']],
     ask:{ type:'continue', cta:'Continue' } },
@@ -255,7 +255,7 @@ function ask(a){
 function handoff(){
   i = -1; vids.forEach(v => v.pause()); ui.classList.remove('on'); $('wash').classList.remove('on'); $('skip').classList.add('off');
   type(''); scrim.classList.remove('on'); stage.classList.add('iris');
-  $('chatLine').textContent = answers.name === 'friend' ? 'A few quick questions and your streak can start' : `${answers.name}, a few quick questions and your streak can start`;
+  $('chatLine').textContent = answers.name === 'friend' ? 'A few quick questions and your streak starts to grow' : `${answers.name}, a few quick questions and your streak starts to grow`;
   $('chat').classList.add('on');
 }
 /* No start screen: the film plays as soon as the page opens (clips are muted, so autoplay is allowed). The button only shows if the browser blocks it. */
