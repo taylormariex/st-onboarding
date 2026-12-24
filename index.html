@@ -131,7 +131,7 @@ const STEPS = [
   { src:'step-4.mp4', lines:[[0.03, n=>`Love that, ${n}`],[0.6,'Let\u2019s use this\nto send your\nfriend a note']],
     ask:{ type:'letter', title:'What should it say?', sub:'A thank you, a cheer, anything' } },
   /* He folds it into a plane and throws it; cut to the cottage, where it lands and is read. */
-  { src:'step-5.mp4', lines:[[0.82,'That\u2019s how it starts','One small thing, together']],
+  { src:'step-5.mp4', shift:[10.0,'100% 50%'], lines:[[0.82,'That\u2019s how it starts','One small thing, together']],
     ask:{ type:'continue', cta:'Continue' } },
 ];
 /* Where the four acorns hang in the oak's canopy, as x / y of the acorn in px on the 393 x 852 frame. */
@@ -164,7 +164,9 @@ function play(n){
   vids.forEach(x => x.classList.toggle('on', x === v));
   v.currentTime = 0; const pending = s.lines.slice();
   /* Check the clock every frame (timeupdate alone fires too rarely and can miss the opening line). */
+  v.style.objectPosition = s.pos || '50% 50%';
   const tick = () => { if(i !== n) return;
+    if(s.shift && v.currentTime >= s.shift[0]) v.style.objectPosition = s.shift[1];   /* the cottage sits at the right of its clip */
     while(pending.length && v.duration && v.currentTime >= pending[0][0] * v.duration){
       const [, t, sub] = pending.shift(); type(typeof t === 'function' ? t(answers.name) : t, false, sub); }
     if(pending.length) requestAnimationFrame(tick); };
@@ -214,7 +216,7 @@ function ask(a){
   const pill = document.createElement('button'); pill.className = 'pill'; pill.textContent = a.cta || 'Continue';
   if(a.type === 'name'){
     type(a.title);
-    const f = document.createElement('input'); f.className = 'field'; f.maxLength = 24; f.autocomplete = 'given-name'; f.enterKeyHint = 'done';
+    const f = document.createElement('input'); f.className = 'field'; f.maxLength = 24; f.autocomplete = 'off'; f.setAttribute('data-1p-ignore', ''); f.setAttribute('data-lpignore', 'true'); f.enterKeyHint = 'done';
     const fc = document.createElement('div'); fc.className = 'fcaret'; f.classList.add('empty');
     pill.disabled = true; f.oninput = () => { pill.disabled = !f.value.trim(); fc.classList.toggle('hide', !!f.value); f.classList.toggle('empty', !f.value); };
     f.onkeydown = e => { if(e.key === 'Enter' && !pill.disabled) pill.click(); };
